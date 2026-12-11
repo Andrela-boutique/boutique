@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Andrela Boutique — Bijoux, Sacs & Box Cadeaux</title>
+  <style>
+    :root { --primary: #c2185b; --primary-dark: #880e4f; --bg: #fdf8fa; --card: #ffffff; --text: #222; --muted: #666; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 115px; }
+    header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 24px 16px; text-align: center; }
+    header h1 { font-size: 1.65rem; margin-bottom: 6px; }
+    .delivery-banner { background: #fff0f5; color: var(--primary-dark); text-align: center; padding: 10px; font-size: 0.88rem; font-weight: 600; border-bottom: 1px solid #f3d1df; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding: 14px 14px 4px; max-width: 1000px; margin: 0 auto; }
+    .filter-btn { background: #fff; border: 1px solid #e0c3cf; color: var(--primary-dark); padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
+    .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .container { max-width: 1000px; margin: 14px auto; padding: 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+    .card { background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; border: 1px solid #f3e5eb; }
+    .media-box { width: 100%; height: 240px; background: #f5eef1; position: relative; }
+    .media-box img, .media-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-cat { position: absolute; top: 10px; right: 10px; background: var(--primary); color: #fff; font-size: 0.75rem; font-weight: bold; padding: 4px 10px; border-radius: 12px; }
+    .badge-video { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; }
+    .info { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .info h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .info p { font-size: 0.88rem; color: var(--muted); margin-bottom: 10px; flex: 1; line-height: 1.4; }
+    .color-select { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px; font-size: 0.88rem; background: #fafafa; }
+    .price { font-size: 1.15rem; font-weight: bold; color: var(--primary); margin-bottom: 10px; }
+    .btn-add { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; width: 100%; }
+    .section-box { background: #fff; border: 1px solid #f3d1df; border-radius: 14px; padding: 16px; margin-top: 20px; }
+    .section-box h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--primary-dark); }
+    .section-box select, .section-box input { width: 100%; padding: 11px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 0.92rem; }
+    .pay-item { display: flex; justify-content: space-between; align-items: center; background: #fdf8fa; border: 1px solid #eed6e0; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+    .btn-copy { background: #222; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #141414; color: white; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; z-index: 100; }
+    .btn-whatsapp { background: #25D366; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .btn-clear { background: transparent; color: #bbb; border: 1px solid #555; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; margin-left: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>✨ Andrela Boutique ✨</h1>
+    <p>Bijoux, Sacs & Box Cadeaux — Qualité et Élégance</p>
+  </header>
+  <div class="delivery-banner">🚚 Livraison possible sur place et expédition dans toutes les villes !</div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterProducts('Tout', this)">Tout voir</button>
+    <button class="filter-btn" onclick="filterProducts('Bijoux', this)">Bijoux</button>
+    <button class="filter-btn" onclick="filterProducts('Box', this)">Box Cadeaux</button>
+    <button class="filter-btn" onclick="filterProducts('Sacs', this)">Sacs</button>
+  </div>
+
+  <div class="container">
+    <div class="grid" id="product-list"></div>
+
+    <div class="section-box">
+      <h2>🚚 1. Option de livraison</h2>
+      <select id="delivery-mode">
+        <option value="Livraison à domicile (Bobo-Dioulasso)">Livraison à domicile (Bobo-Dioulasso)</option>
+        <option value="Expédition dans une autre ville (Ouaga, etc.)">Expédition dans une autre ville (Ouaga, etc.)</option>
+        <option value="Retrait sur place">Retrait sur place</option>
+      </select>
+      <input type="text" id="delivery-address" placeholder="Indiquez votre quartier ou votre ville">
+    </div>
+
+    <div class="section-box">
+      <h2>💳 2. Faire un dépôt (Compte Commercial)</h2>
+      <div class="pay-item">
+        <div>
+          <div style="font-weight:bold;">Dépôt Mobile Money (Orange / Moov / Wave)</div>
+          <div style="font-size:0.9rem;">05965897 — Andrela Boutique</div>
+        </div>
+        <button class="btn-copy" onclick="navigator.clipboard.writeText('05965897'); alert('Numéro 05965897 copié !');">Copier</button>
+      </div>
+      <select id="payment-method">
+        <option value="Dépôt Mobile Money (05965897)">Dépôt Mobile Money (05965897)</option>
+        <option value="Paiement à la livraison">Paiement à la livraison</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="cart-bar">
+    <div>
+      <div style="font-size: 0.85rem; color: #ccc;">Panier (<span id="cart-count">0</span> article(s))</div>
+      <div style="font-size: 1.1rem; font-weight: bold;"><span id="cart-total">0</span> FCFA</div>
+    </div>
+    <div>
+      <button class="btn-whatsapp" onclick="orderWhatsApp()">Commander</button>
+      <button class="btn-clear" onclick="clearCart()">Vider</button>
+    </div>
+  </div>
+
+  <script src="products.js"></script>
+  <script>
+    const WHATSAPP_NUMBER = "22605965897";
+    let cart = [];
+    let currentFilter = "Tout";
+
+    function filterProducts(cat, btn) {
+      currentFilter = cat;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const list = document.getElementById("product-list");
+      list.innerHTML = PRODUCTS.map((p, index) => {
+        if (currentFilter !== "Tout" && p.category !== currentFilter) return "";
+        const colorList = p.colors ? p.colors.split(",").map(c => c.trim()).filter(Boolean) : [];
+        const colorHTML = colorList.length > 0 
+          ? `<select class="color-select" id="color-${index}">
+              ${colorList.map(c => `<option value="${c}">Couleur : ${c}</option>`).join("")}
+             </select>` 
+          : "";
+        return `
+          <div class="card">
+            <div class="media-box">
+              <span class="badge-cat">${p.category}</span>
+              ${p.type === "video" 
+                ? `<span class="badge-video">▶ Vidéo</span><video src="${p.media}" controls muted playsinline></video>` 
+                : `<img src="${p.media}" alt="${p.name}">`
+              }
+            </div>
+            <div class="info">
+              <h3>${p.name}</h3>
+              <p>${p.desc}</p>
+              ${colorHTML}
+              <div class="price">${p.price.toLocaleString('fr-FR')} FCFA</div>
+              <button class="btn-add" onclick="addToCart(${index})">+ Ajouter au panier</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToCart(index) {
+      const product = PRODUCTS[index];
+      const colorSelect = document.getElementById(`color-${index}`);
+      const chosenColor = colorSelect ? colorSelect.value : "";
+      cart.push({ ...product, chosenColor });
+      updateCartUI();
+    }
+
+    function clearCart() { cart = []; updateCartUI(); }
+
+    function updateCartUI() {
+      document.getElementById("cart-count").innerText = cart.length;
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById("cart-total").innerText = total.toLocaleString('fr-FR');
+    }
+
+    function orderWhatsApp() {
+      if (cart.length === 0) { alert("Votre panier est vide !"); return; }
+      const mode = document.getElementById("delivery-mode").value;
+      const address = document.getElementById("delivery-address").value.trim();
+      const payment = document.getElementById("payment-method").value;
+      let message = "Bonjour Andrela Boutique ! Je souhaite commander :\n\n";
+      cart.forEach((item, i) => {
+        const colorText = item.chosenColor ? ` [Couleur : ${item.chosenColor}]` : "";
+        message += `${i + 1}. ${item.name}${colorText} — ${item.price.toLocaleString('fr-FR')} FCFA\n`;
+      });
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      message += `\n*Total : ${total.toLocaleString('fr-FR')} FCFA*\n*Livraison :* ${mode}`;
+      if (address) message += `\n*Lieu :* ${address}`;
+      message += `\n*Paiement :* ${payment}`;
+      window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
