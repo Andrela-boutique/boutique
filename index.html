@@ -138,7 +138,7 @@
 
     function addToCart(index) {
       const product = PRODUCTS[index];
-      const colorSelect = document.getElementById(`color-${index}`);
+      const colorSelect = document.getElementById("color-" + index);
       const chosenColor = colorSelect ? colorSelect.value : "";
       cart.push({ ...product, chosenColor });
       updateCartUI();
@@ -159,15 +159,19 @@
       const payment = document.getElementById("payment-method").value;
       let message = "Bonjour Andrela Boutique ! Je souhaite commander :\n\n";
       cart.forEach((item, i) => {
-        const colorText = item.chosenColor ? ` [Couleur : ${item.chosenColor}]` : "";
-        message += `${i + 1}. ${item.name}${colorText} — ${item.price.toLocaleString('fr-FR')} FCFA\n`;
+        const colorText = item.chosenColor ? " [Couleur : " + item.chosenColor + "]" : "";
+        message += (i + 1) + ". " + item.name + colorText + " — " + item.price.toLocaleString('fr-FR') + " FCFA\n";
       });
       const total = cart.reduce((sum, item) => sum + item.price, 0);
-      message += `\n*Total : ${total.toLocaleString('fr-FR')} FCFA*\n*Livraison :* ${mode}`;
-      if (address) message += `\n*Lieu :* ${address}`;
-      message += `\n*Paiement :* ${payment}`;
-      window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+      message += "\n*Total : " + total.toLocaleString('fr-FR') + " FCFA*\n*Livraison :* " + mode;
+      if (address) message += "\n*Lieu :* " + address;
+      message += "\n*Paiement :* " + payment;
+      
+      const base = "https:" + "//" + "wa" + "." + "me" + "/";
+      window.location.href = base + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
     }
 
-    renderPro
+    renderProducts();
+  </script>
+</body>
 </html>
