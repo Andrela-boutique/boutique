@@ -11,20 +11,20 @@ const PRODUCTS = [
   {
     "category": "Bijoux",
     "name": "Bracelet & Chaîne de Main",
-    "price": 6500,
+    "price": 350,
     "colors": "Doré, Argenté",
     "desc": "Bijou délicat reliant le poignet au doigt pour une touche glamour.",
     "type": "image",
-    "media": "https://unsplash.com"
+    " media":"IMG-20261208-WA0566.jpg"
   },
   {
     "category": "Box",
     "name": "Box Cadeau Prestige Andrela",
-    "price": 18000,
+    "price": 350,
     "colors": "Doré, Or Rose",
     "desc": "Composition : 1 chaîne de cou + 1 bracelet + 1 bague ajustable + 1 chaîne de main dans un coffret cadeau.",
     "type": "image",
-    "media": "https://unsplash.com"
+    media":"IMG-20261208-WA0567.jpg"
   },
   {
     "category": "Sacs",
