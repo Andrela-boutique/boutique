@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace Privé — Andrela Boutique</title>
+  <style>
+    :root { --primary: #c2185b; --bg: #f4f4f8; --card: #ffffff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: var(--bg); color: #222; padding: 16px; }
+    .box { max-width: 620px; margin: 16px auto; background: var(--card); padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h1 { color: var(--primary); font-size: 1.4rem; margin-bottom: 12px; text-align: center; }
+    h2 { font-size: 1.05rem; margin: 18px 0 10px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #444; }
+    input, select, textarea { width: 100%; padding: 11px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 0.95rem; }
+    button { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; font-size: 0.95rem; }
+    .btn-green { background: #2e7d32; margin-top: 10px; }
+    .btn-del { background: #d32f2f; width: auto; padding: 6px 10px; font-size: 0.8rem; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 8px; }
+    .hidden { display: none; }
+    .note { font-size: 0.85rem; color: #555; background: #fff8e1; padding: 10px; border-radius: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- Connexion privée -->
+  <div class="box" id="login-screen">
+    <h1>🔒 Espace Privé Andrela</h1>
+    <p style="text-align:center; font-size:0.9rem; margin-bottom:14px; color:#666;">Mot de passe requis pour gérer le catalogue</p>
+    <input type="password" id="pwd-input" placeholder="Entrez votre mot de passe">
+    <button onclick="checkLogin()">Accéder à mon espace</button>
+  </div>
+
+  <!-- Tableau de bord privé -->
+  <div class="box hidden" id="admin-panel">
+    <h1>⚙️ Gestion Andrela Boutique</h1>
+
+    <h2>1. Ajouter un article (Bijou, Sac, Box...)</h2>
+    
+    <label>Catégorie de l'article</label>
+    <select id="p-cat">
+      <option value="Bijoux">Bijoux (Bracelet, Bague, Chaîne...)</option>
+      <option value="Sacs">Sacs & Maroquinerie</option>
+      <option value="Box">Box / Coffret Cadeau</option>
+      <option value="Autres">Autres articles</option>
+    </select>
+
+    <label>Nom de l'article</label>
+    <input type="text" id="p-name" placeholder="Ex: Box Complète Éclat ou Sac à Main Chic">
+
+    <label>Prix (en FCFA)</label>
+    <input type="number" id="p-price" placeholder="Ex: 15000">
+
+    <label>Couleurs disponibles (séparées par des virgules)</label>
+    <input type="text" id="p-colors" placeholder="Ex: Doré, Argenté, Noir, Rose (laisser vide si unique)">
+
+    <label>Composition (pour une Box) ou Description</label>
+    <textarea id="p-desc" rows="3" placeholder="Ex: Contient 1 chaîne de cou, 1 bracelet, 1 bague et 1 écrin..."></textarea>
+
+    <label>Type de média</label>
+    <select id="p-type">
+      <option value="image">Photo</option>
+      <option value="video">Vidéo</option>
+    </select>
+
+    <label>Nom du fichier photo ou vidéo sur GitHub</label>
+    <input type="text" id="p-media" placeholder="Ex: box1.jpg ou video-sac.mp4">
+
+    <button onclick="addProduct()">+ Ajouter cet article</button>
+
+    <h2>2. Articles en ligne</h2>
+    <div id="admin-list"></div>
+
+    <h2>3. Enregistrer les changements sur le site public</h2>
+    <p class="note">Appuyez sur le bouton vert pour copier la liste mise à jour, puis collez-la dans votre fichier <b>products.js</b> sur GitHub.</p>
+    <button class="btn-green" onclick="exportCode()">📋 Copier la mise à jour (products.js)</button>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "Andrela2026";
+
+    let products = JSON.parse(localStorage.getItem("andrela_v2")) || [
+      {
+        category: "Bijoux",
+        name: "Chaîne de Cou & Pendentif",
+        price: 7500,
+        colors: "Doré, Argenté",
+        desc: "Collier fin et résistant, ne noircit pas facilement.",
+        type: "image",
+        media: "https://unsplash.com"
+      },
+      {
+        category: "Box",
+        name: "Box Cadeau Prestige Andrela",
+        price: 18000,
+        colors: "Doré, Or Rose",
+        desc: "Composition : 1 chaîne de cou + 1 bracelet + 1 bague ajustable + 1 chaîne de main dans un coffret élégant.",
+        type: "image",
+        media: "https://unsplash.com"
+      },
+      {
+        category: "Sacs",
+        name: "Sac à Main Élégance",
+        price: 12500,
+        colors: "Noir, Beige, Rose",
+        desc: "Sac moderne avec bandoulière incluse, finition soignée.",
+        type: "image",
+        media: "https://unsplash.com"
+      }
+    ];
+
+    function checkLogin() {
+      if (document.getElementById("pwd-input").value === ADMIN_PASSWORD) {
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("admin-panel").classList.remove("hidden");
+        renderAdminList();
+      } else {
+        alert("Mot de passe incorrect !");
+      }
+    }
+
+    function renderAdminList() {
+      const list = document.getElementById("admin-list");
+      list.innerHTML = products.map((p, i) => `
+        <div class="item">
+          <div>
+            <span style="font-size:0.75rem; background:#eee; padding:2px 6px; border-radius:4px;">${p.category}</span>
+            <strong> ${p.name}</strong><br>
+            <span style="color:#c2185b; font-weight:bold;">${p.price.toLocaleString('fr-FR')} FCFA</span>
+            ${p.colors ? `<br><small>Couleurs : ${p.colors}</small>` : ""}
+          </div>
+          <button class="btn-del" onclick="deleteProduct(${i})">Supprimer</button>
+        </div>
+      `).join("");
+    }
+
+    function addProduct() {
+      const category = document.getElementById("p-cat").value;
+      const name = document.getElementById("p-name").value.trim();
+      const price = parseInt(document.getElementById("p-price").value);
+      const colors = document.getElementById("p-colors").value.trim();
+      const desc = document.getElementById("p-desc").value.trim();
+      const type = document.getElementById("p-type").value;
+      const media = document.getElementById("p-media").value.trim();
+
+      if (!name || !price || !media) {
+        alert("Veuillez remplir le nom, le prix et le nom du fichier photo/vidéo !");
+        return;
+      }
+      products.push({ category, name, price, colors, desc, type, media });
+      localStorage.setItem("andrela_v2", JSON.stringify(products));
+      renderAdminList();
+      
+      document.getElementById("p-name").value = "";
+      document.getElementById("p-price").value = "";
+      document.getElementById("p-colors").value = "";
+      document.getElementById("p-desc").value = "";
+      document.getElementById("p-media").value = "";
+    }
+
+    function deleteProduct(index) {
+      products.splice(index, 1);
+      localStorage.setItem("andrela_v2", JSON.stringify(products));
+      renderAdminList();
+    }
+
+    function exportCode() {
+      const code = "const PRODUCTS = " + JSON.stringify(products, null, 2) + ";";
+      navigator.clipboard.writeText(code);
+      alert("Copié ! Collez maintenant ce texte dans le fichier products.js sur GitHub et enregistrez.");
+    }
+  </script>
+</body>
+</html>
